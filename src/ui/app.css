@@ -306,3 +306,16 @@ body.strip {
 .theme-dark .dark-art {
   filter: invert(1);
 }
+.strip .name {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: calc(var(--strip-font, 11px) * 1.15);
+  letter-spacing: 0.1px;
+}
+.theme-dark .strip .claude .name,
+.strip.theme-dark .claude .name {
+  color: #e8906f;
+}
+.strip.theme-dark .gpt .name {
+  color: #3cc29a;
+}

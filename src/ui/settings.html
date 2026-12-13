@@ -92,12 +92,17 @@
       </div>
       <p class="hint" id="modeHint"></p>
       <div class="icons">
-        <span class="label">Icons</span>
+        <label>Taskbar marks
+          <select data-setting="iconStyle">
+            <option value="name">Names (Claude, GPT)</option>
+            <option value="letter">Letters (C, G)</option>
+          </select></label>
+        <span class="label">Custom images</span>
         <div class="iconrow" data-icon="claude"><span class="preview"></span>Claude
           <button class="btn pick">Choose image…</button><button class="btn quiet reset">Use default</button></div>
         <div class="iconrow" data-icon="gpt"><span class="preview"></span>ChatGPT
           <button class="btn pick">Choose image…</button><button class="btn quiet reset">Use default</button></div>
-        <p class="hint">Pick any PNG, JPG or ICO for the taskbar strip and the card, such as a logo file you've saved.</p>
+        <p class="hint">Optional: pick any PNG, JPG or ICO to use instead of the name or letter, such as a logo file you've saved.</p>
       </div>
       <label class="check"><input type="checkbox" data-setting="showCode" /> Show Claude Code tokens</label>
       <label class="check"><input type="checkbox" data-setting="showSpend" /> Show API spend</label>

@@ -157,7 +157,8 @@ function renderStrip(s) {
     const r = s[id];
     if (s.settings[id === "claude" ? "claudeSource" : "gptSource"] === "off") continue;
     const g = el("div", `group ${id}`);
-    g.append(badge(id, s, "mono"));
+    if (s.icons?.[id] || s.settings.iconStyle === "letter") g.append(badge(id, s, "mono"));
+    else g.append(el("span", "name", id === "claude" ? "Claude" : "GPT"));
     const rows = el("div", "rows");
     const windows = r.state === "ok" ? r.windows.slice(0, 2) : [];
     if (!windows.length) rows.append(el("span", "muted", r.state === "loading" ? "…" : "Not connected"));

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.3
+- The taskbar strip now shows small coloured "Claude" and "GPT" names by default. Prefer letters? Settings → Display → Taskbar marks. A custom image still overrides either.
+
 ## 2.0.2
 - Resize the taskbar strip (60–160%) and the card (80–140%): sliders in Settings → Display, mouse wheel over the strip, or Ctrl + wheel over the card.
 - Right-click the strip for Bigger, Smaller, Change icons and Settings.

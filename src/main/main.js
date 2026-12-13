@@ -346,6 +346,7 @@ const ALLOWED_SETTINGS = new Set([
   "opacity",
   "stripScale",
   "cardScale",
+  "iconStyle",
 ]);
 const clampScale = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, Number(v) || 1)) * 100) / 100;
 
