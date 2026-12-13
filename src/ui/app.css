@@ -289,3 +289,20 @@ body.strip {
   padding-left: 14px;
   border-left: 1px solid var(--line);
 }
+
+/* custom provider icons */
+.logo {
+  object-fit: contain;
+  border-radius: 4px;
+}
+.dot-logo {
+  width: 16px;
+  height: 16px;
+}
+.mono-logo {
+  width: var(--icon, 20px);
+  height: var(--icon, 20px);
+}
+.theme-dark .dark-art {
+  filter: invert(1);
+}

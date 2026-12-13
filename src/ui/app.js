@@ -5,6 +5,16 @@ const $ = (id) => document.getElementById(id);
 const PROVIDERS = { claude: "Claude", gpt: "ChatGPT" };
 let last = null;
 
+// The provider's custom icon if the user picked one, otherwise a coloured mark.
+function badge(id, s, fallback) {
+  const url = s.icons?.[id];
+  if (!url) return el("span", fallback, fallback === "mono" ? (id === "claude" ? "C" : "G") : null);
+  const img = el("img", `logo ${fallback}-logo${s.iconDark?.[id] ? " dark-art" : ""}`);
+  img.src = url;
+  img.alt = "";
+  return img;
+}
+
 function renderProvider(id, r, s) {
   const box = $(id);
   box.replaceChildren();
@@ -14,7 +24,7 @@ function renderProvider(id, r, s) {
   box.hidden = false;
 
   const head = el("div", "head");
-  head.append(el("span", "dot"), el("b", null, PROVIDERS[id]));
+  head.append(badge(id, s, "dot"), el("b", null, PROVIDERS[id]));
   if (r.plan) head.append(el("span", "pill", fmt.plan(r.plan)));
   head.append(el("span", "grow"));
   if (r.state === "ok") head.append(el("span", "muted small", `via ${r.via}`));
@@ -146,7 +156,7 @@ function renderStrip(s) {
     const r = s[id];
     if (s.settings[id === "claude" ? "claudeSource" : "gptSource"] === "off") continue;
     const g = el("div", `group ${id}`);
-    g.append(el("span", "mono", id === "claude" ? "C" : "G"));
+    g.append(badge(id, s, "mono"));
     const rows = el("div", "rows");
     const windows = r.state === "ok" ? r.windows.slice(0, 2) : [];
     if (!windows.length) rows.append(el("span", "muted", r.state === "loading" ? "…" : "Not connected"));

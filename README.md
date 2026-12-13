@@ -33,6 +33,8 @@ The installed version updates itself. It starts with Windows; turn that off in S
 - **Corner or taskbar:** Settings → Display, or right-click the tray icon.
 - **On the taskbar:** click the strip to open the full card; drag it left or right to fit your taskbar's empty space.
 - **In a corner:** drag the card by its title to put it anywhere.
+- **More than one monitor:** Settings → Display → Screen.
+- **Icons:** Settings → Display → Icons lets you pick any image for Claude and ChatGPT, such as their logo files.
 - Bars turn amber at 75% and red at 90%, and you get a notification at 80% and 95%.
 
 ## Privacy

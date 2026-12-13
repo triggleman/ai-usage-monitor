@@ -8,7 +8,9 @@ const DEFAULTS = {
   corner: "bottom-right",
   panelPos: null, // {x, y} once the user drags the card
   taskbarOffset: 220,
-  taskbarDisplay: null,
+  screen: null, // display id the widget lives on (null = main screen)
+  icons: { claude: false, gpt: false }, // custom taskbar icons the user picked
+  iconDark: { claude: false, gpt: false }, // picked icon is dark artwork (shown light on dark themes)
   autostart: true,
   notify: true,
   claudeSource: "auto", // "auto" | "code" | "browser" | "off"

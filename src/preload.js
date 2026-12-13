@@ -16,4 +16,6 @@ contextBridge.exposeInMainWorld("headroom", {
   stripSize: (w) => ipcRenderer.invoke("strip:size", w),
   stripDrag: (dx, done) => ipcRenderer.invoke("strip:drag", dx, done),
   diagnostics: () => ipcRenderer.invoke("diagnostics"),
+  pickIcon: (id) => ipcRenderer.invoke("icon:pick", id),
+  clearIcon: (id) => ipcRenderer.invoke("icon:clear", id),
 });

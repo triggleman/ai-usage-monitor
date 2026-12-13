@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+- Choose which screen Headroom lives on (Settings → Display → Screen), for both the corner card and the taskbar strip.
+- Use your own icons for Claude and ChatGPT: Settings → Display → Icons → Choose image (PNG, JPG or ICO). White backgrounds are removed automatically, and dark icons show light on a dark taskbar.
+
 ## 2.0.0 — Headroom
 A rewrite from scratch, replacing AI Usage Monitor.
 

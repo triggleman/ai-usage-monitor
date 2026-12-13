@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:" />
     <title>Headroom settings</title>
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="settings.css" />
@@ -84,7 +84,16 @@
             <option value="top-left">Top left</option>
           </select></label>
       </div>
+      <label>Screen <select id="screenPick"></select></label>
       <p class="hint" id="modeHint"></p>
+      <div class="icons">
+        <span class="label">Icons</span>
+        <div class="iconrow" data-icon="claude"><span class="preview"></span>Claude
+          <button class="btn pick">Choose image…</button><button class="btn quiet reset">Use default</button></div>
+        <div class="iconrow" data-icon="gpt"><span class="preview"></span>ChatGPT
+          <button class="btn pick">Choose image…</button><button class="btn quiet reset">Use default</button></div>
+        <p class="hint">Pick any PNG, JPG or ICO for the taskbar strip and the card, such as a logo file you've saved.</p>
+      </div>
       <label class="check"><input type="checkbox" data-setting="showCode" /> Show Claude Code tokens</label>
       <label class="check"><input type="checkbox" data-setting="showSpend" /> Show API spend</label>
       <label>Opacity <input type="range" min="0.5" max="1" step="0.05" data-setting="opacity" /></label>

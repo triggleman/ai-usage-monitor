@@ -115,3 +115,24 @@ input[type="password"] {
   gap: 8px;
   color: var(--muted);
 }
+
+.icons {
+  margin: 8px 0;
+}
+.iconrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+.iconrow .preview {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+.iconrow .preview img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}

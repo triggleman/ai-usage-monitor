@@ -1,6 +1,6 @@
 // Headroom: Claude and ChatGPT plan limits, Claude Code tokens and API spend in a small widget
 // that sits in a screen corner or in the empty space on the Windows taskbar. Made by ToadFx.
-const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, nativeTheme, Notification, screen, shell, clipboard } =
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, nativeTheme, Notification, screen, shell, clipboard, dialog } =
   require("electron");
 const fs = require("fs"),
   path = require("path");
@@ -74,9 +74,56 @@ function payload() {
     theme: theme(),
     settings: s,
     keys: { anthropic: store.hasSecret("anthropicAdmin"), openai: store.hasSecret("openaiAdmin") },
+    icons: iconUrls(),
+    iconDark: store.get().iconDark || {},
+    displays: displayList(),
     version: app.getVersion(),
   };
 }
+// Makes any picked image work as a small icon: white becomes transparent, and we note whether
+// the artwork is dark so it can be shown light on a dark taskbar.
+function prepareIcon(img) {
+  const size = 64;
+  const scaled = img.resize({ width: size, height: size, quality: "best" });
+  const px = Buffer.from(scaled.toBitmap()); // BGRA
+  // Treat near-white as background (logos usually come on white): clear it, soften the edges.
+  for (let i = 0; i < px.length; i += 4) {
+    const min = Math.min(px[i], px[i + 1], px[i + 2]);
+    if (min >= 235) px[i + 3] = 0;
+    else if (min > 190) px[i + 3] = Math.min(px[i + 3], Math.round(((235 - min) / 45) * 255));
+  }
+  let lum = 0,
+    n = 0;
+  for (let i = 0; i < px.length; i += 4)
+    if (px[i + 3] > 128) {
+      lum += 0.0722 * px[i] + 0.7152 * px[i + 1] + 0.2126 * px[i + 2];
+      n++;
+    }
+  const out = nativeImage.createFromBitmap(px, { width: size, height: size });
+  return { png: out.toPNG(), dark: n > 0 && lum / n < 60 };
+}
+
+// Custom taskbar icons: the user picks an image, we keep a 64px PNG copy in the app's folder.
+const iconFile = (id) => store.file(`icon-${id}.png`);
+function iconUrls() {
+  const out = {};
+  for (const id of ["claude", "gpt"])
+    try {
+      out[id] = store.get().icons?.[id] ? `data:image/png;base64,${fs.readFileSync(iconFile(id)).toString("base64")}` : null;
+    } catch {
+      out[id] = null;
+    }
+  return out;
+}
+
+function displayList() {
+  const primary = screen.getPrimaryDisplay().id;
+  return screen.getAllDisplays().map((d, i) => ({
+    id: String(d.id),
+    label: `${d.label || `Screen ${i + 1}`} · ${d.size.width}×${d.size.height}${d.id === primary ? " (main)" : ""}`,
+  }));
+}
+
 function pushState() {
   if (!engine) return;
   const p = payload();
@@ -128,16 +175,14 @@ function displayFor(id) {
 function placePanel() {
   const s = store.get();
   if (s.mode === "corner") {
-    const wa = s.panelPos
-      ? screen.getDisplayNearestPoint(s.panelPos).workArea
-      : screen.getPrimaryDisplay().workArea;
+    const wa = s.panelPos ? screen.getDisplayNearestPoint(s.panelPos).workArea : displayFor(s.screen).workArea;
     const r = s.panelPos
       ? place.clampInto({ ...s.panelPos, ...panelSize }, wa)
       : place.cornerBounds(wa, s.corner, panelSize);
     lastPlaced = r;
     panel.setBounds(r);
   } else if (strip) {
-    const d = displayFor(s.taskbarDisplay);
+    const d = displayFor(s.screen);
     const bar = place.taskbarRect(d.bounds, d.workArea);
     panel.setBounds(place.popupBounds(strip.getBounds(), d.workArea, panelSize, bar?.edge));
   }
@@ -167,7 +212,7 @@ let stripDragging = false;
 function placeStrip() {
   if (stripDragging) return;
   const s = store.get();
-  const d = displayFor(s.taskbarDisplay);
+  const d = displayFor(s.screen);
   const r = place.stripBounds(d.bounds, d.workArea, s.taskbarOffset, stripWidth);
   const old = strip.getBounds();
   if (old.x !== r.x || old.y !== r.y || old.width !== r.width || old.height !== r.height)
@@ -289,7 +334,7 @@ const ALLOWED_SETTINGS = new Set([
   "mode",
   "corner",
   "taskbarOffset",
-  "taskbarDisplay",
+  "screen",
   "autostart",
   "notify",
   "claudeSource",
@@ -304,7 +349,7 @@ function registerIpc() {
   ipcMain.handle("refresh", () => engine.refreshAll());
   ipcMain.handle("settings:set", (_, patch) => {
     const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => ALLOWED_SETTINGS.has(k)));
-    if ("corner" in clean) clean.panelPos = null;
+    if ("corner" in clean || "screen" in clean) clean.panelPos = null;
     store.set(clean);
   });
   ipcMain.handle("key:set", async (_, name, value) => {
@@ -335,7 +380,7 @@ function registerIpc() {
   ipcMain.handle("strip:drag", (_, dx, done) => {
     if (!strip) return;
     const s = store.get();
-    const d = displayFor(s.taskbarDisplay);
+    const d = displayFor(s.screen);
     const offset = Math.max(0, Math.min(d.bounds.width - stripWidth, s.taskbarOffset + Math.round(dx)));
     stripDragging = !done;
     if (done) store.set({ taskbarOffset: offset });
@@ -343,6 +388,27 @@ function registerIpc() {
       const r = place.stripBounds(d.bounds, d.workArea, offset, stripWidth);
       strip.setBounds(r);
     }
+  });
+  ipcMain.handle("icon:pick", async (_, id) => {
+    if (!["claude", "gpt"].includes(id)) return;
+    const r = await dialog.showOpenDialog(settingsWin || panel, {
+      title: `Choose an icon for ${id === "claude" ? "Claude" : "ChatGPT"}`,
+      filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "ico"] }],
+      properties: ["openFile"],
+    });
+    if (r.canceled || !r.filePaths[0]) return;
+    const img = nativeImage.createFromPath(r.filePaths[0]);
+    if (img.isEmpty()) throw new Error("That file isn't an image Headroom can read (use PNG, JPG or ICO)");
+    const { png, dark } = prepareIcon(img);
+    fs.writeFileSync(iconFile(id), png);
+    store.set({ icons: { ...store.get().icons, [id]: true }, iconDark: { ...store.get().iconDark, [id]: dark } });
+  });
+  ipcMain.handle("icon:clear", (_, id) => {
+    if (!["claude", "gpt"].includes(id)) return;
+    try {
+      fs.rmSync(iconFile(id), { force: true });
+    } catch {}
+    store.set({ icons: { ...store.get().icons, [id]: false } });
   });
   ipcMain.handle("diagnostics", () => {
     let logText = "";
@@ -406,16 +472,25 @@ app.whenReady().then(() => {
     readTaskbarTheme();
     pushState();
   });
-  const LAYOUT_KEYS = ["mode", "corner", "taskbarOffset", "taskbarDisplay"];
+  const LAYOUT_KEYS = ["mode", "corner", "taskbarOffset", "screen"];
   store.onChange((_, patch) => {
     if ("autostart" in patch) applyAutostart();
     if ("mode" in patch || "autostart" in patch) buildTrayMenu();
     if (LAYOUT_KEYS.some((k) => k in patch) && !("panelPos" in patch && Object.keys(patch).length === 1)) layout();
     pushState();
   });
-  screen.on("display-metrics-changed", layout);
-  screen.on("display-added", layout);
-  screen.on("display-removed", layout);
+  screen.on("display-metrics-changed", () => {
+    layout();
+    pushState();
+  });
+  screen.on("display-added", () => {
+    layout();
+    pushState();
+  });
+  screen.on("display-removed", () => {
+    layout();
+    pushState();
+  });
   engine.subscribe(pushState);
   engine.start();
   applyAutostart();

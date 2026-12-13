@@ -71,6 +71,27 @@ function render(s) {
           ? "The key was rejected. Make sure it's an admin key."
           : r?.message || "Checking…";
   }
+  const pick = q("#screenPick");
+  const opts = s.displays.map((d) => `${d.id}|${d.label}`).join("\n");
+  if (pick.dataset.opts !== opts) {
+    pick.dataset.opts = opts;
+    pick.replaceChildren(...s.displays.map((d) => new Option(d.label, d.id)));
+  }
+  pick.value = s.settings.screen && s.displays.some((d) => d.id === s.settings.screen)
+    ? s.settings.screen
+    : (s.displays.find((d) => d.label.endsWith("(main)")) || s.displays[0])?.id;
+  pick.closest("label").hidden = s.displays.length < 2;
+  for (const row of qa(".iconrow")) {
+    const id = row.dataset.icon;
+    const prev = q(".preview", row);
+    prev.replaceChildren();
+    if (s.icons[id]) {
+      const img = document.createElement("img");
+      img.src = s.icons[id];
+      prev.append(img);
+    } else prev.append(Object.assign(document.createElement("span"), { className: `mono ${id}`, textContent: id === "claude" ? "C" : "G" }));
+    q(".reset", row).hidden = !s.icons[id];
+  }
   q("#cornerPick").hidden = s.settings.mode !== "corner";
   q("#modeHint").textContent =
     s.settings.mode === "taskbar"
@@ -106,6 +127,18 @@ for (const box of qa(".key")) {
   q(".clear", box).onclick = () => hr.setKey(name, "");
 }
 
+q("#screenPick").onchange = () => hr.set({ screen: q("#screenPick").value });
+for (const row of qa(".iconrow")) {
+  const id = row.dataset.icon;
+  q(".pick", row).onclick = async () => {
+    try {
+      await hr.pickIcon(id);
+    } catch (e) {
+      alert(String(e.message).replace(/^.*Error: /, ""));
+    }
+  };
+  q(".reset", row).onclick = () => hr.clearIcon(id);
+}
 for (const b of qa("[data-open]")) b.onclick = () => hr.open(b.dataset.open);
 q("#diag").onclick = async () => {
   await hr.diagnostics();
