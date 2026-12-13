@@ -1,3 +1,15 @@
+## V1.5.3
+- Taskbar strip now follows the Windows taskbar (system) theme, not the app theme, so text stays readable with a dark taskbar and light apps.
+- Reset countdowns read spelled-out units ("Resets in 2 hr 39 min") correctly; they were losing the minutes.
+- Only one copy can run; launching again shows the existing overlay instead of a broken second bridge.
+- Windows notifications declare the app ID they need to appear.
+- Claude Code log scan is async and skips files not modified today, so big log folders no longer freeze the overlay.
+- Notifications and alerts use readable names ("Claude weekly: 93% used").
+- Manual entry keeps the saved reset time, and a blank percent clears the entry instead of saving 0%.
+- Rings say "left" or "used". Compact mode no longer has empty space at the bottom.
+- Clear "port in use" message when an older copy is still running.
+- Sharper 256 px app icon. Source reformatted for readability. GitHub Actions build fixed (it ran from the wrong folder). Added .gitignore so node_modules/dist are never pushed.
+
 ## V1.5.2
 - Fix inherited two-column meter grid in taskbar mode.
 - Increase default width and add persistent font, logo and bar controls.
