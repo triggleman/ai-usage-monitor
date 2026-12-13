@@ -1,12 +1,12 @@
 {
   "name": "headroom",
   "productName": "Headroom",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Your Claude and ChatGPT plan limits, Claude Code tokens and API spend, in a small widget for your screen corner or taskbar",
   "main": "src/main/main.js",
   "author": "ToadFx (triggleman)",
   "license": "MIT",
-  "repository": "https://github.com/triggleman/ai-usage-monitor",
+  "repository": "https://github.com/triggleman/headroom",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
@@ -39,6 +39,6 @@
     "portable": {
       "artifactName": "Headroom-${version}-Portable.${ext}"
     },
-    "publish": [{ "provider": "github", "owner": "triggleman", "repo": "ai-usage-monitor", "releaseType": "release" }]
+    "publish": [{ "provider": "github", "owner": "triggleman", "repo": "headroom", "releaseType": "release" }]
   }
 }

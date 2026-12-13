@@ -330,7 +330,7 @@ const URLS = {
   openaiKeys: "https://platform.openai.com/settings/organization/admin-keys",
   claudeCode: "https://claude.com/claude-code",
   codex: "https://developers.openai.com/codex/cli",
-  repo: "https://github.com/triggleman/ai-usage-monitor",
+  repo: "https://github.com/triggleman/headroom",
 };
 const ALLOWED_SETTINGS = new Set([
   "mode",

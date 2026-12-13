@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.4
+- Updates and links now point at the renamed repository, github.com/triggleman/headroom.
+
 ## 2.0.3
 - The taskbar strip now shows small coloured "Claude" and "GPT" names by default. Prefer letters? Settings → Display → Taskbar marks. A custom image still overrides either.
 

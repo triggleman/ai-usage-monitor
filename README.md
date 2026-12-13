@@ -15,7 +15,7 @@ Made by ToadFx.
 
 ## Download
 
-1. Open **[Releases](https://github.com/triggleman/ai-usage-monitor/releases/latest)** and download **Headroom-x.y.z-Setup.exe** (or the Portable EXE).
+1. Open **[Releases](https://github.com/triggleman/headroom/releases/latest)** and download **Headroom-x.y.z-Setup.exe** (or the Portable EXE).
 2. Run it. Because the app isn't code-signed yet, Windows may say "Windows protected your PC": click **More info → Run anyway**.
 
 The installed version updates itself. It starts with Windows; turn that off in Settings or the tray menu.
