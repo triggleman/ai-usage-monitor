@@ -1,69 +1,44 @@
 {
-  "name": "ai-usage-monitor",
-  "version": "1.6.1",
-  "main": "main.js",
+  "name": "headroom",
+  "productName": "Headroom",
+  "version": "2.0.0",
+  "description": "Your Claude and ChatGPT plan limits, Claude Code tokens and API spend, in a small widget for your screen corner or taskbar",
+  "main": "src/main/main.js",
+  "author": "ToadFx (triggleman)",
+  "license": "MIT",
+  "repository": "https://github.com/triggleman/ai-usage-monitor",
   "scripts": {
     "start": "electron .",
-    "test": "node test.js",
+    "test": "node --test",
     "dist": "electron-builder --win nsis portable --x64"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "39.8.10",
     "electron-builder": "26.0.12"
   },
-  "description": "Desktop overlay for your Claude and ChatGPT usage limits",
-  "author": "ToadFx (triggleman)",
-  "license": "MIT",
   "build": {
-    "appId": "com.triggleman.aiusagemonitor",
-    "productName": "AI Usage Monitor",
-    "files": [
-      "*.js",
-      "*.html",
-      "*.css",
-      "*.svg",
-      "icon.png",
-      "package.json",
-      "extension/parser.js",
-      "!test.js"
-    ],
-    "extraResources": [
-      {
-        "from": "extension",
-        "to": "extension"
-      }
-    ],
+    "appId": "com.toadfx.headroom",
+    "productName": "Headroom",
+    "files": ["src/**", "assets/**", "package.json"],
     "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "signAndEditExecutable": false,
-      "icon": "build/icon.png"
+      "target": ["nsis", "portable"],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "AI-Usage-Monitor-${version}-Setup.${ext}",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "AI Usage Monitor",
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "artifactName": "Headroom-${version}-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "AI-Usage-Monitor-${version}-Portable.${ext}"
+      "artifactName": "Headroom-${version}-Portable.${ext}"
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "triggleman",
-        "repo": "ai-usage-monitor",
-        "releaseType": "release"
-      }
-    ]
-  },
-  "repository": "https://github.com/triggleman/ai-usage-monitor",
-  "dependencies": {
-    "electron-updater": "^6.6.2"
+    "publish": [{ "provider": "github", "owner": "triggleman", "repo": "ai-usage-monitor", "releaseType": "release" }]
   }
 }

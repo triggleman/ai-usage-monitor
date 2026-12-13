@@ -1,62 +1,58 @@
-# AI Usage Monitor
+# Headroom
 
-A small always-on Windows overlay that shows how much of your **Claude** and **ChatGPT** plan limits you've used, with countdowns to each reset. Sign in once inside the app and it keeps itself up to date.
+**See how much room you have left on Claude and ChatGPT, without opening either.**
+
+Headroom is a small Windows widget that sits in a corner of your screen or in the empty space on your taskbar. It shows:
+
+- **Plan limits:** Claude session and weekly limits, ChatGPT 5-hour and weekly limits, with reset countdowns
+- **Claude Code:** tokens used today, and what the last 7 and 30 days would cost at API prices
+- **API spend:** month-to-date cost on your Anthropic and OpenAI API accounts
 
 Made by ToadFx.
 
-<img src="docs/overlay.png" alt="AI Usage Monitor overlay" width="320">
+<img src="docs/card.png" alt="Headroom card" width="320"><br>
+<img src="docs/taskbar.png" alt="Headroom on the taskbar" width="330">
 
 ## Download
 
-1. Go to **[Releases](https://github.com/triggleman/ai-usage-monitor/releases/latest)**.
-2. Download **AI-Usage-Monitor-x.y.z-Setup.exe** (recommended) or the **Portable** EXE if you don't want to install anything.
-3. Run it. Windows SmartScreen may say "Windows protected your PC" because the app isn't code-signed yet: click **More info → Run anyway**.
+1. Open **[Releases](https://github.com/triggleman/ai-usage-monitor/releases/latest)** and download **Headroom-x.y.z-Setup.exe** (or the Portable EXE).
+2. Run it. Because the app isn't code-signed yet, Windows may say "Windows protected your PC": click **More info → Run anyway**.
 
-The installed version updates itself automatically when a new release comes out. The portable version doesn't, so download new releases yourself.
+The installed version updates itself. It starts with Windows; turn that off in Settings or the tray menu.
 
-## Set up (one minute)
+## Connecting your accounts
 
-1. Click **Sign in** on the Claude card. A Chrome (or Edge) window opens: sign in to Claude any way you like, including Google, then **close that window**.
-2. Do the same on the ChatGPT card.
-3. Done. The meters fill in within a few seconds and refresh every 2 minutes.
+**If you use Claude Code or the Codex CLI, there's nothing to do.** Headroom reads the sign-in they already keep on your PC and asks Anthropic and OpenAI for your limits the same way those tools do.
 
-The sign-in window uses a separate browser profile that belongs to the app, so your normal browser, bookmarks and accounts aren't touched. You need Chrome, Edge or Brave installed (every Windows PC has Edge).
+**If you don't,** click **Connect with Chrome** (or Edge) on the card. A browser window opens with a separate profile that belongs to Headroom, so your normal browser isn't touched. Sign in any way you like, Google included, then close the window. Headroom then checks your usage in the background every few minutes.
 
-You can also sign in or out under **Settings (⚙) → Accounts**, or from the tray icon.
+**API spend** needs an *admin* key: Settings → API spend. Get one from the [Anthropic Console](https://console.anthropic.com/settings/admin-keys) or [OpenAI](https://platform.openai.com/settings/organization/admin-keys).
 
-Prefer not to use a browser? Switch **Settings → Accounts → Sign in using** to *App window*. Google sign-in doesn't work there (Google blocks sign-in inside apps), so use your email instead.
+## Using it
 
-## Features
-
-- Claude session and weekly limits; ChatGPT 5-hour and weekly limits, with reset countdowns
-- Four views: full dashboard, compact, micro bar, or a strip that sits on the taskbar (cycle with ▣)
-- Notifications at 75%, 90% and 100% used
-- Seven-day usage history
-- Today's Claude Code token totals (if you use Claude Code on this PC)
-- Starts with Windows (turn it off in Settings or the tray menu)
-- Manual entry (✎) for any meter the app can't read
+- **Corner or taskbar:** Settings → Display, or right-click the tray icon.
+- **On the taskbar:** click the strip to open the full card; drag it left or right to fit your taskbar's empty space.
+- **In a corner:** drag the card by its title to put it anywhere.
+- Bars turn amber at 75% and red at 90%, and you get a notification at 80% and 95%.
 
 ## Privacy
 
-- You sign in on the real claude.ai and chatgpt.com sites in your own browser. Passwords go straight to those sites, never to the app.
-- Your sign-in is stored only on your PC, in a browser profile that belongs to the app. Sign out any time from Settings → Accounts.
-- The app reads only the usage percentages and reset times from the usage pages. It doesn't read your chats, and it doesn't send anything anywhere: there's no server and no analytics.
-
-## Optional browser extension
-
-Built-in sign-in replaces the old Chrome/Edge companion extension. It still works if you prefer it: download **AI-Usage-Monitor-Extension.zip** from the release, unzip it, and load the folder via `chrome://extensions` → Developer mode → **Load unpacked**. Paste the pairing key from **Settings → Browser extension**, then keep the usage pages open in your browser.
+- Headroom has no server and no analytics. It talks only to Anthropic, OpenAI, claude.ai and chatgpt.com, and only to read your usage.
+- It reads Claude Code's and Codex's sign-ins but never changes them.
+- Admin keys are encrypted with Windows' own data protection.
+- Browser sign-ins stay in Headroom's own browser profile on your PC. Disconnect any time in Settings.
 
 ## Develop
 
 ```
 npm install
-npm start     # run the app
-npm test      # parser tests
+npm start      # run it
+npm test       # unit tests
 ```
 
-- Every push builds test EXEs in GitHub Actions (see the run's artifacts).
-- To publish a release, bump `version` in `package.json`, then push a tag: `git tag v1.6.0 && git push origin v1.6.0`. The workflow builds the installer, portable EXE and extension zip and publishes them as a GitHub Release. Installed copies pick it up automatically.
-- Never commit `node_modules/` or `dist/`. They're in `.gitignore`, and Electron's binary is larger than GitHub's 100 MB file limit.
+Pushing a tag like `v2.0.0` builds the installer and publishes a GitHub Release; installed copies update from there.
+
+Headroom reads usage endpoints that Claude Code, Codex and the two websites use. They aren't public APIs and can change, so each one lives in its own file under `src/main/sources/`.
 
 ## License
 

@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+    <title>Headroom settings</title>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body class="settings">
+    <h1><span class="mark"></span>Headroom</h1>
+
+    <section>
+      <h2>Plan limits</h2>
+      <div class="conn claude" id="conn-claude">
+        <div class="row"><span class="dot"></span><b>Claude</b><span class="grow"></span><span class="status"></span></div>
+        <p class="hint"></p>
+        <div class="row">
+          <label>Read from
+            <select data-setting="claudeSource">
+              <option value="auto">Automatic</option>
+              <option value="code">Claude Code only</option>
+              <option value="browser">Browser only</option>
+              <option value="off">Off (hide Claude)</option>
+            </select></label>
+          <span class="grow"></span>
+          <button class="btn connect">Connect with browser</button>
+          <button class="btn quiet disconnect">Disconnect</button>
+        </div>
+      </div>
+      <div class="conn gpt" id="conn-gpt">
+        <div class="row"><span class="dot"></span><b>ChatGPT</b><span class="grow"></span><span class="status"></span></div>
+        <p class="hint"></p>
+        <div class="row">
+          <label>Read from
+            <select data-setting="gptSource">
+              <option value="auto">Automatic</option>
+              <option value="code">Codex only</option>
+              <option value="browser">Browser only</option>
+              <option value="off">Off (hide ChatGPT)</option>
+            </select></label>
+          <span class="grow"></span>
+          <button class="btn connect">Connect with browser</button>
+          <button class="btn quiet disconnect">Disconnect</button>
+        </div>
+      </div>
+      <p class="hint">
+        <b>Automatic</b> uses the sign-in Claude Code or Codex already saved on this PC, so there's nothing to set up.
+        If you don't use them, <b>Connect with browser</b> opens a separate profile in your browser, used only by Headroom:
+        sign in (Google works), then close that window.
+      </p>
+    </section>
+
+    <section>
+      <h2>API spend</h2>
+      <p class="hint">Month-to-date cost from your API accounts. Needs an <b>admin</b> key (not a normal API key). Keys are encrypted on this PC and only sent to Anthropic or OpenAI.</p>
+      <div class="key" data-key="anthropicAdmin">
+        <label>Anthropic admin key <input type="password" placeholder="sk-ant-admin…" autocomplete="off" /></label>
+        <button class="btn save">Save</button><button class="btn quiet clear">Remove</button>
+        <button class="btn quiet" data-open="anthropicKeys">Get a key ↗</button>
+        <div class="status small"></div>
+      </div>
+      <div class="key" data-key="openaiAdmin">
+        <label>OpenAI admin key <input type="password" placeholder="sk-admin-…" autocomplete="off" /></label>
+        <button class="btn save">Save</button><button class="btn quiet clear">Remove</button>
+        <button class="btn quiet" data-open="openaiKeys">Get a key ↗</button>
+        <div class="status small"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Display</h2>
+      <div class="row">
+        <label>Where
+          <select data-setting="mode">
+            <option value="corner">Screen corner</option>
+            <option value="taskbar">On the taskbar</option>
+          </select></label>
+        <label id="cornerPick">Corner
+          <select data-setting="corner">
+            <option value="bottom-right">Bottom right</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="top-right">Top right</option>
+            <option value="top-left">Top left</option>
+          </select></label>
+      </div>
+      <p class="hint" id="modeHint"></p>
+      <label class="check"><input type="checkbox" data-setting="showCode" /> Show Claude Code tokens</label>
+      <label class="check"><input type="checkbox" data-setting="showSpend" /> Show API spend</label>
+      <label>Opacity <input type="range" min="0.5" max="1" step="0.05" data-setting="opacity" /></label>
+    </section>
+
+    <section>
+      <h2>General</h2>
+      <label class="check"><input type="checkbox" data-setting="autostart" /> Start with Windows</label>
+      <label class="check"><input type="checkbox" data-setting="notify" /> Notify me at 80% and 95% of a limit</label>
+    </section>
+
+    <section class="about">
+      <span id="version"></span> · Made by ToadFx
+      <span class="grow"></span>
+      <button class="btn quiet" data-open="repo">GitHub ↗</button>
+      <button class="btn quiet" id="diag">Copy diagnostics</button>
+    </section>
+    <script src="format.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>
