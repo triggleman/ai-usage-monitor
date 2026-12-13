@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2
+- Resize the taskbar strip (60–160%) and the card (80–140%): sliders in Settings → Display, mouse wheel over the strip, or Ctrl + wheel over the card.
+- Right-click the strip for Bigger, Smaller, Change icons and Settings.
+
 ## 2.0.1
 - Choose which screen Headroom lives on (Settings → Display → Screen), for both the corner card and the taskbar strip.
 - Use your own icons for Claude and ChatGPT: Settings → Display → Icons → Choose image (PNG, JPG or ICO). White backgrounds are removed automatically, and dark icons show light on a dark taskbar.

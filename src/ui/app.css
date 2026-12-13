@@ -240,7 +240,7 @@ body.strip {
   height: 100vh;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--strip-gap, 14px);
   padding: 0 8px;
   white-space: nowrap;
 }
@@ -250,12 +250,12 @@ body.strip {
   gap: 7px;
 }
 .mono {
-  width: 18px;
-  height: 18px;
+  width: var(--icon, 18px);
+  height: var(--icon, 18px);
   border-radius: 5px;
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: calc(var(--icon, 18px) * 0.6);
   font-weight: 700;
   color: #fff;
   background: var(--accent);
@@ -264,7 +264,7 @@ body.strip {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 11px;
+  font-size: var(--strip-font, 11px);
 }
 .strip .row {
   display: flex;
@@ -272,21 +272,21 @@ body.strip {
   gap: 6px;
 }
 .strip .tag {
-  width: 16px;
+  width: 1.5em;
   color: var(--muted);
 }
 .strip .track {
-  width: 54px;
+  width: var(--strip-bar, 54px);
   height: 4px;
   margin: 0;
 }
 .strip .value {
-  width: 30px;
+  width: 2.8em;
   text-align: right;
   font-weight: 600;
 }
 .strip .group + .group {
-  padding-left: 14px;
+  padding-left: var(--strip-gap, 14px);
   border-left: 1px solid var(--line);
 }
 

@@ -56,6 +56,7 @@ function applyAutostart() {
 
 let panel, strip, settingsWin, tray, engine, web;
 let lastPlaced = null;
+const zoom = () => store.get().cardScale || 1;
 let quitting = false,
   panelSize = { width: PANEL_WIDTH, height: 360 },
   stripWidth = 260;
@@ -166,6 +167,7 @@ function createPanel() {
     store.set({ panelPos: { x: b.x, y: b.y } });
   });
   panel.once("ready-to-show", layout);
+  panel.webContents.on("did-finish-load", () => panel.webContents.setZoomFactor(zoom()));
 }
 
 function displayFor(id) {
@@ -342,7 +344,10 @@ const ALLOWED_SETTINGS = new Set([
   "showCode",
   "showSpend",
   "opacity",
+  "stripScale",
+  "cardScale",
 ]);
+const clampScale = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, Number(v) || 1)) * 100) / 100;
 
 function registerIpc() {
   ipcMain.handle("state", () => payload());
@@ -350,6 +355,8 @@ function registerIpc() {
   ipcMain.handle("settings:set", (_, patch) => {
     const clean = Object.fromEntries(Object.entries(patch || {}).filter(([k]) => ALLOWED_SETTINGS.has(k)));
     if ("corner" in clean || "screen" in clean) clean.panelPos = null;
+    if ("stripScale" in clean) clean.stripScale = clampScale(clean.stripScale, 0.6, 1.6);
+    if ("cardScale" in clean) clean.cardScale = clampScale(clean.cardScale, 0.8, 1.4);
     store.set(clean);
   });
   ipcMain.handle("key:set", async (_, name, value) => {
@@ -365,9 +372,9 @@ function registerIpc() {
   ipcMain.handle("panel:toggle", togglePanel);
   ipcMain.handle("panel:hide", () => panel.hide());
   ipcMain.handle("panel:size", (_, h) => {
-    const height = Math.max(120, Math.min(900, Math.ceil(Number(h) || 0)));
-    if (height === panelSize.height) return;
-    panelSize = { width: PANEL_WIDTH, height };
+    const height = Math.max(120, Math.min(1200, Math.ceil((Number(h) || 0) * zoom())));
+    if (height === panelSize.height && panelSize.width === Math.round(PANEL_WIDTH * zoom())) return;
+    panelSize = { width: Math.round(PANEL_WIDTH * zoom()), height };
     placePanel();
   });
   ipcMain.handle("strip:size", (_, w) => {
@@ -409,6 +416,19 @@ function registerIpc() {
       fs.rmSync(iconFile(id), { force: true });
     } catch {}
     store.set({ icons: { ...store.get().icons, [id]: false } });
+  });
+  // Right-click menu on the strip.
+  ipcMain.handle("strip:menu", () => {
+    const s = store.get();
+    Menu.buildFromTemplate([
+      { label: "Bigger", click: () => store.set({ stripScale: clampScale(s.stripScale + 0.1, 0.6, 1.6) }) },
+      { label: "Smaller", click: () => store.set({ stripScale: clampScale(s.stripScale - 0.1, 0.6, 1.6) }) },
+      { label: "Default size", click: () => store.set({ stripScale: 1 }) },
+      { type: "separator" },
+      { label: "Change icons…", click: openSettings },
+      { label: "Move to a screen corner", click: () => store.set({ mode: "corner" }) },
+      { label: "Settings…", click: openSettings },
+    ]).popup({ window: strip });
   });
   ipcMain.handle("diagnostics", () => {
     let logText = "";
@@ -476,6 +496,7 @@ app.whenReady().then(() => {
   store.onChange((_, patch) => {
     if ("autostart" in patch) applyAutostart();
     if ("mode" in patch || "autostart" in patch) buildTrayMenu();
+    if ("cardScale" in patch && panel) panel.webContents.setZoomFactor(zoom());
     if (LAYOUT_KEYS.some((k) => k in patch) && !("panelPos" in patch && Object.keys(patch).length === 1)) layout();
     pushState();
   });

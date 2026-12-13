@@ -92,6 +92,8 @@ function render(s) {
     } else prev.append(Object.assign(document.createElement("span"), { className: `mono ${id}`, textContent: id === "claude" ? "C" : "G" }));
     q(".reset", row).hidden = !s.icons[id];
   }
+  q("#stripScaleVal").textContent = `${Math.round((s.settings.stripScale || 1) * 100)}%`;
+  q("#cardScaleVal").textContent = `${Math.round((s.settings.cardScale || 1) * 100)}%`;
   q("#cornerPick").hidden = s.settings.mode !== "corner";
   q("#modeHint").textContent =
     s.settings.mode === "taskbar"

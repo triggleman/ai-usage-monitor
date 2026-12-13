@@ -19,6 +19,8 @@ const DEFAULTS = {
   showCode: true,
   showSpend: true,
   opacity: 1,
+  stripScale: 1, // taskbar strip size (0.6 to 1.6)
+  cardScale: 1, // card size (0.8 to 1.4)
 };
 
 const file = (n) => path.join(app.getPath("userData"), n);

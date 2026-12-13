@@ -149,6 +149,7 @@ function renderPanel(s) {
 
 function renderStrip(s) {
   document.body.className = `strip theme-${s.theme.taskbar}`;
+  applyStripScale(s.settings.stripScale);
   const root = $("strip");
   root.hidden = false;
   root.replaceChildren();
@@ -178,6 +179,17 @@ function renderStrip(s) {
   requestAnimationFrame(() => hr.stripSize(root.scrollWidth + 4));
 }
 
+// Strip size: bars, text and icons scale together, capped so two rows fit in the taskbar.
+function applyStripScale(scale) {
+  const fit = Math.max(0.6, (window.innerHeight - 6) / 34);
+  const k = Math.min(scale || 1, fit);
+  const st = document.body.style;
+  st.setProperty("--strip-font", `${(11 * k).toFixed(1)}px`);
+  st.setProperty("--strip-bar", `${Math.round(54 * (scale || 1))}px`);
+  st.setProperty("--icon", `${Math.round(20 * k)}px`);
+  st.setProperty("--strip-gap", `${Math.round(14 * k)}px`);
+}
+
 function render(s) {
   last = s;
   if (view === "strip") renderStrip(s);
@@ -192,11 +204,36 @@ if (view === "panel") {
   };
   $("settings").onclick = () => hr.openSettings();
   $("hide").onclick = () => hr.hidePanel();
+  // Ctrl + mouse wheel resizes the card.
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey || !last) return;
+      e.preventDefault();
+      hr.set({ cardScale: (last.settings.cardScale || 1) + (e.deltaY < 0 ? 0.05 : -0.05) });
+    },
+    { passive: false },
+  );
 } else {
+  // Mouse wheel over the strip resizes it; right-click opens its menu.
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!last) return;
+      e.preventDefault();
+      hr.set({ stripScale: (last.settings.stripScale || 1) + (e.deltaY < 0 ? 0.05 : -0.05) });
+    },
+    { passive: false },
+  );
+  window.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    hr.stripMenu();
+  });
   // Click opens the card; drag slides the strip along the taskbar.
   let downX = null,
     moved = false;
   window.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
     downX = e.screenX;
     moved = false;
     e.target.setPointerCapture?.(e.pointerId);
