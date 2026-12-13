@@ -1,0 +1,51 @@
+{
+  "name": "ai-usage-monitor",
+  "version": "1.5.2",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test.js",
+    "dist": "electron-builder --win nsis portable --x64"
+  },
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "26.0.12"
+  },
+  "description": "Desktop AI usage overlay",
+  "author": "triggleman",
+  "license": "MIT",
+  "build": {
+    "appId": "com.triggleman.aiusagemonitor",
+    "productName": "AI Usage Monitor",
+    "files": [
+      "*.js",
+      "*.html",
+      "*.css",
+      "*.svg",
+      "icon.png",
+      "package.json",
+      "!test.js"
+    ],
+    "extraResources": [
+      {
+        "from": "extension",
+        "to": "extension"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "AI-Usage-Monitor-${version}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "AI-Usage-Monitor-${version}-Portable.${ext}"
+    }
+  }
+}
