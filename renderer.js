@@ -12,6 +12,8 @@ const defs = [
   ["claude", "Session", "#e49a78"],
   ["weekly", "Weekly", "#e49a78"],
 ];
+const FRESH = 6 * 60 * 1000; // app reads every 2 min; data older than this falls back to manual
+let accounts = {};
 let state = {},
   live = {},
   editing,
@@ -64,8 +66,15 @@ function render() {
     const provider = document.createElement("section");
     provider.className = "provider";
     const key = group ? "claude" : "gpt",
-      fresh = info[key] && Date.now() - info[key].at < 90000;
-    provider.innerHTML = `<div class="providerhead"><b>${group ? "Claude" : "ChatGPT"}</b><img class="providerlogo" src="${group ? "claude" : "gpt"}.svg" alt="${group ? "Claude" : "ChatGPT"}"><span class="status">${fresh && Object.keys(info[key].metrics).length ? "● Synced" : "○ Waiting"}</span></div><div class="items"></div>`;
+      fresh = info[key] && Date.now() - info[key].at < FRESH;
+    const acct = accounts[key] || {},
+      synced = fresh && Object.keys(info[key].metrics).length,
+      needsSignIn = !synced && ["signed-out", "not-found"].includes(acct.state);
+    provider.innerHTML = `<div class="providerhead"><b>${group ? "Claude" : "ChatGPT"}</b><img class="providerlogo" src="${group ? "claude" : "gpt"}.svg" alt="${group ? "Claude" : "ChatGPT"}"><span class="status${synced ? " ok" : ""}">${synced ? "● Synced" : acct.state === "reading" ? "◌ Reading…" : acct.state === "signing-in" ? "◌ Signing in…" : "○ Waiting"}</span>${needsSignIn ? `<button class="signin" data-id="${key}">Sign in</button>` : ""}</div><div class="items"></div>`;
+    provider.querySelector(".signin")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      api.signIn(key);
+    });
     for (const [id, name, color] of defs.slice(group * 2, group * 2 + 2)) {
       const v = live[id] || state[id] || {},
         p = v.percent,
@@ -84,7 +93,7 @@ function render() {
       const detail = document.createElement("div");
       detail.className = "reset";
       detail.textContent =
-        (live[id] ? "Browser" : known ? "Manual" : "Unknown") + " · " + countdown(v.reset);
+        (live[id] ? "Live" : known ? "Manual" : "Unknown") + " · " + countdown(v.reset);
       el.title = detail.textContent;
       el.append(detail);
       const edit = document.createElement("button");
@@ -156,17 +165,35 @@ function renderHistory() {
     root.append(el);
   }
 }
+// Settings > Accounts: show whether each built-in sign-in is working.
+function renderAccounts() {
+  for (const id of ["claude", "gpt"]) {
+    const a = accounts[id] || {},
+      fresh = info[id] && Date.now() - info[id].at < FRESH;
+    const label = fresh
+      ? "✓ Connected"
+      : a.state === "reading"
+        ? "Checking…"
+        : a.state === "signing-in"
+          ? "Signing in…"
+          : a.message || "Not signed in";
+    const el = document.getElementById(id + "Account");
+    if (el) el.textContent = label;
+  }
+}
 async function sync() {
   try {
     state.lightTheme = !(await api.theme());
     const s = await api.syncStatus();
     info = s.data;
+    accounts = s.accounts || {};
+    renderAccounts();
     live = {};
     let changed = false;
     state.history ??= {};
     state.alerts ??= {};
     for (const k of ["gpt", "claude"])
-      if (info[k] && Date.now() - info[k].at < 90000)
+      if (info[k] && Date.now() - info[k].at < FRESH)
         for (const [id, v] of Object.entries(info[k].metrics)) {
           live[id] = v;
           const h = (state.history[id] ??= []);
@@ -193,7 +220,7 @@ async function sync() {
       : ["gpt", "claude"]
           .map(
             (k) =>
-              `${k === "gpt" ? "ChatGPT" : "Claude"}: ${info[k] ? new Date(info[k].at).toLocaleTimeString() : "waiting"}`,
+              `${k === "gpt" ? "ChatGPT" : "Claude"}: ${info[k] ? "updated " + new Date(info[k].at).toLocaleTimeString() : accounts[k]?.message || "waiting"}`,
           )
           .join(" | ");
     $("syncStatus").textContent = text;
@@ -302,8 +329,16 @@ async function init() {
     $("prefs").close();
     api.through(true);
   };
-  $("gptLogin").onclick = () => api.provider("gpt");
-  $("claudeLogin").onclick = () => api.provider("claude");
+  for (const id of ["claude", "gpt"]) {
+    $(id + "SignIn").onclick = () => api.signIn(id);
+    $(id + "SignOut").onclick = async () => {
+      await api.signOut(id);
+      sync();
+    };
+  }
+  $("autostart").checked = await api.autostart();
+  $("autostart").onchange = () => api.autostart($("autostart").checked);
+  $("version").textContent = "v" + (await api.version());
   $("pair").onclick = async () => {
     const s = await api.syncStatus();
     $("pairKey").hidden = false;
@@ -321,7 +356,11 @@ async function init() {
       $("pairKey").select();
     }
   };
-  $("manualSync").onclick = sync;
+  $("manualSync").onclick = async () => {
+    $("diagnostic").textContent = "Reading usage pages…";
+    await api.readNow();
+    sync();
+  };
   $("refresh").onclick = scan;
   $("clearHistory").onclick = async () => {
     if (confirm("Clear local usage history?")) {

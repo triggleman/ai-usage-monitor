@@ -13,4 +13,9 @@ contextBridge.exposeInMainWorld("monitor", {
   hide: () => ipcRenderer.invoke("hide"),
   provider: (id) => ipcRenderer.invoke("provider", id),
   scan: () => ipcRenderer.invoke("scan"),
+  signIn: (id) => ipcRenderer.invoke("sign-in", id),
+  signOut: (id) => ipcRenderer.invoke("sign-out", id),
+  readNow: () => ipcRenderer.invoke("read-now"),
+  autostart: (on) => ipcRenderer.invoke("autostart", on),
+  version: () => ipcRenderer.invoke("version"),
 });

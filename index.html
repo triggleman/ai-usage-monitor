@@ -23,7 +23,7 @@
         <div id="history"></div>
         <div class="heading">CLAUDE CODE <button id="refresh">↻</button></div>
         <div id="code"></div>
-        <footer id="syncStatus">Waiting for companion</footer>
+        <footer id="syncStatus">Starting…</footer>
         <small
           >ChatGPT limits cover Codex, Work, Workspace Agents and Excel, not regular chats.</small
         >
@@ -77,15 +77,30 @@
       ><button id="snap">Snap top right</button>
       <button id="through">Click-through (restore via tray)</button>
       <hr />
-      <button id="gptLogin">ChatGPT usage</button> <button id="claudeLogin">Claude usage</button>
-      <p>
-        <button id="pair">Show pairing key</button> <button id="copy">Copy</button
-        ><input id="pairKey" readonly hidden />
-      </p>
-      <button id="manualSync">Refresh display</button>
+      <div class="heading">ACCOUNTS</div>
+      <div class="account">
+        <img src="claude.svg" alt="" /><b>Claude</b><span id="claudeAccount"></span
+        ><button id="claudeSignIn">Sign in</button><button id="claudeSignOut">Sign out</button>
+      </div>
+      <div class="account">
+        <img src="gpt.svg" alt="" /><b>ChatGPT</b><span id="gptAccount"></span
+        ><button id="gptSignIn">Sign in</button><button id="gptSignOut">Sign out</button>
+      </div>
+      <small>You sign in on the real Claude and ChatGPT sites, inside the app. Your sign-in stays on this PC; the app only reads the usage numbers.</small>
+      <label><input type="checkbox" id="autostart" /> Start with Windows</label>
+      <button id="manualSync">Refresh usage now</button>
+      <details>
+        <summary>Browser extension (optional)</summary>
+        <small>Only needed if built-in sign-in doesn't work for you.</small>
+        <p>
+          <button id="pair">Show pairing key</button> <button id="copy">Copy</button
+          ><input id="pairKey" readonly hidden />
+        </p>
+      </details>
       <button id="clearHistory">Clear history</button>
       <p id="diagnostic"></p>
       <button id="closePrefs">Done</button>
+      <p class="credit">AI Usage Monitor <span id="version"></span> · Made by ToadFx</p>
     </dialog>
     <dialog id="edit">
       <form id="entry">

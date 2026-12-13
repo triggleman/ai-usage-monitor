@@ -1,6 +1,6 @@
 {
   "name": "ai-usage-monitor",
-  "version": "1.5.3",
+  "version": "1.6.0",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -11,8 +11,8 @@
     "electron": "39.8.10",
     "electron-builder": "26.0.12"
   },
-  "description": "Desktop AI usage overlay",
-  "author": "triggleman",
+  "description": "Desktop overlay for your Claude and ChatGPT usage limits",
+  "author": "ToadFx (triggleman)",
   "license": "MIT",
   "build": {
     "appId": "com.triggleman.aiusagemonitor",
@@ -24,6 +24,7 @@
       "*.svg",
       "icon.png",
       "package.json",
+      "extension/parser.js",
       "!test.js"
     ],
     "extraResources": [
@@ -43,10 +44,26 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "AI-Usage-Monitor-${version}-Setup.${ext}"
+      "artifactName": "AI-Usage-Monitor-${version}-Setup.${ext}",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AI Usage Monitor",
+      "runAfterFinish": true
     },
     "portable": {
       "artifactName": "AI-Usage-Monitor-${version}-Portable.${ext}"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "triggleman",
+        "repo": "ai-usage-monitor",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "repository": "https://github.com/triggleman/ai-usage-monitor",
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   }
 }

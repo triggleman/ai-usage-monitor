@@ -14,7 +14,29 @@ const fs = require("fs"),
   path = require("path"),
   os = require("os");
 const { startBridge } = require("./bridge");
-let bridge;
+const { createReader } = require("./reader");
+let bridge, reader, readTimer;
+const READ_EVERY = 2 * 60 * 1000;
+
+// Start with Windows. The portable EXE runs from a temp folder, so register its real path.
+function applyAutostart(on) {
+  if (process.platform !== "win32" || !app.isPackaged) return;
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+  app.setLoginItemSettings({ openAtLogin: !!on, path: exe, args: ["--autostart"] });
+}
+
+// Automatic updates from GitHub Releases (installed copy only; the portable EXE can't self-update).
+function startUpdater() {
+  if (!app.isPackaged || process.env.PORTABLE_EXECUTABLE_FILE) return;
+  try {
+    const { autoUpdater } = require("electron-updater");
+    const check = () => autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+    check();
+    setInterval(check, 6 * 60 * 60 * 1000);
+  } catch (e) {
+    console.error("Updater unavailable:", e);
+  }
+}
 let win,
   tray,
   quitting = false,
@@ -136,11 +158,35 @@ app
       fs.writeFileSync(keyFile, key, { mode: 0o600 });
     }
     bridge = startBridge(17642, key);
+    reader = createReader((id, metrics) => {
+      const clean = {};
+      for (const [k, m] of Object.entries(metrics))
+        if (typeof m.percent === "number" && m.percent >= 0 && m.percent <= 100) clean[k] = m;
+      bridge.data[id] = { at: Date.now(), metrics: clean, source: "app" };
+    });
     ipcMain.handle("sync-status", () => ({
       token: bridge.token,
       data: bridge.data,
       error: bridge.status(),
+      accounts: reader.status,
     }));
+    ipcMain.handle("sign-in", (_, id) => {
+      if (["gpt", "claude"].includes(id)) reader.signIn(id);
+    });
+    ipcMain.handle("sign-out", (_, id) => ["gpt", "claude"].includes(id) && reader.signOut(id));
+    ipcMain.handle("read-now", () => reader.readAll());
+    ipcMain.handle("autostart", (_, on) => {
+      if (typeof on === "boolean") {
+        applyAutostart(on);
+        fs.writeFileSync(file(), JSON.stringify({ ...load(), autostart: on }));
+      }
+      return load().autostart !== false;
+    });
+    ipcMain.handle("version", () => app.getVersion());
+    applyAutostart(s.autostart !== false);
+    setTimeout(() => reader.readAll(), 3000);
+    readTimer = setInterval(() => reader.readAll(), READ_EVERY);
+    startUpdater();
     win = new BrowserWindow({
       width: 360,
       height: 760,
@@ -180,6 +226,22 @@ app
             win.show();
           },
         },
+        { label: "Refresh usage now", click: () => reader.readAll() },
+        { type: "separator" },
+        { label: "Sign in to Claude…", click: () => reader.signIn("claude") },
+        { label: "Sign in to ChatGPT…", click: () => reader.signIn("gpt") },
+        { type: "separator" },
+        {
+          label: "Start with Windows",
+          type: "checkbox",
+          checked: load().autostart !== false,
+          visible: process.platform === "win32",
+          click: (item) => {
+            applyAutostart(item.checked);
+            fs.writeFileSync(file(), JSON.stringify({ ...load(), autostart: item.checked }));
+          },
+        },
+        { label: `Version ${app.getVersion()} · Made by ToadFx`, enabled: false },
         {
           label: "Quit",
           click: () => {
@@ -195,7 +257,7 @@ app
     });
     ipcMain.handle("load", load);
     ipcMain.handle("save", (_, s) => {
-      fs.writeFileSync(file(), JSON.stringify(s));
+      fs.writeFileSync(file(), JSON.stringify({ ...s, autostart: load().autostart }));
       win.setAlwaysOnTop(
         currentMode === "taskbar" || s.top !== false,
         currentMode === "taskbar" ? "screen-saver" : "floating",
@@ -289,5 +351,6 @@ app
 app.on("before-quit", () => {
   quitting = true;
   clearInterval(dockTimer);
+  clearInterval(readTimer);
   if (bridge) bridge.server.close();
 });

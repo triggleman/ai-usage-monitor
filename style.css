@@ -508,3 +508,49 @@ hr {
   opacity: 0.6;
   text-align: center;
 }
+
+/* V1.6: built-in sign-in */
+.providerhead .signin {
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: #55d6ad26;
+  border-color: #55d6ad66;
+}
+.status.ok {
+  color: #55d6ad;
+}
+.taskbar .signin {
+  display: none;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.account img {
+  width: 18px;
+  height: 18px;
+}
+.account span {
+  flex: 1;
+  opacity: 0.75;
+  font-size: 11px;
+}
+.account button {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+details {
+  margin: 8px 0;
+}
+summary {
+  cursor: pointer;
+  opacity: 0.8;
+}
+.credit {
+  text-align: center;
+  opacity: 0.55;
+  font-size: 11px;
+}

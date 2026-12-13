@@ -1,3 +1,11 @@
+## V1.6.0
+- Built-in sign-in: sign in to Claude and ChatGPT inside the app; it reads your usage pages in the background every 2 minutes. The browser extension is now optional.
+- Sign in / sign out from Settings > Accounts, the tray menu, or the Sign in button on a provider card.
+- Starts with Windows (toggle in Settings or the tray).
+- Installer with Start menu and desktop shortcuts; automatic updates from GitHub Releases.
+- Tagged versions are published as GitHub Releases with the installer, portable EXE and extension zip.
+- Project moved to the top of the repo.
+
 ## V1.5.3
 - Taskbar strip now follows the Windows taskbar (system) theme, not the app theme, so text stays readable with a dark taskbar and light apps.
 - Reset countdowns read spelled-out units ("Resets in 2 hr 39 min") correctly; they were losing the minutes.
