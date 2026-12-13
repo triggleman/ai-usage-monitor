@@ -163,7 +163,7 @@ app
       for (const [k, m] of Object.entries(metrics))
         if (typeof m.percent === "number" && m.percent >= 0 && m.percent <= 100) clean[k] = m;
       bridge.data[id] = { at: Date.now(), metrics: clean, source: "app" };
-    });
+    }, () => load().signInMethod);
     ipcMain.handle("sync-status", () => ({
       token: bridge.token,
       data: bridge.data,
@@ -183,6 +183,11 @@ app
       return load().autostart !== false;
     });
     ipcMain.handle("version", () => app.getVersion());
+    ipcMain.handle("sign-in-method", (_, v) => {
+      if (v === "browser" || v === "app")
+        fs.writeFileSync(file(), JSON.stringify({ ...load(), signInMethod: v }));
+      return { method: reader.method(), browser: reader.browserName };
+    });
     applyAutostart(s.autostart !== false);
     setTimeout(() => reader.readAll(), 3000);
     readTimer = setInterval(() => reader.readAll(), READ_EVERY);
@@ -257,7 +262,11 @@ app
     });
     ipcMain.handle("load", load);
     ipcMain.handle("save", (_, s) => {
-      fs.writeFileSync(file(), JSON.stringify({ ...s, autostart: load().autostart }));
+      const disk = load();
+      fs.writeFileSync(
+        file(),
+        JSON.stringify({ ...s, autostart: disk.autostart, signInMethod: disk.signInMethod }),
+      );
       win.setAlwaysOnTop(
         currentMode === "taskbar" || s.top !== false,
         currentMode === "taskbar" ? "screen-saver" : "floating",

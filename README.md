@@ -16,13 +16,15 @@ The installed version updates itself automatically when a new release comes out.
 
 ## Set up (one minute)
 
-1. Click **Sign in** on the Claude card and sign in to your Claude account in the window that opens.
+1. Click **Sign in** on the Claude card. A Chrome (or Edge) window opens: sign in to Claude any way you like, including Google, then **close that window**.
 2. Do the same on the ChatGPT card.
-3. Done. Each sign-in window closes itself once your usage appears, and the meters refresh every 2 minutes.
+3. Done. The meters fill in within a few seconds and refresh every 2 minutes.
+
+The sign-in window uses a separate browser profile that belongs to the app, so your normal browser, bookmarks and accounts aren't touched. You need Chrome, Edge or Brave installed (every Windows PC has Edge).
 
 You can also sign in or out under **Settings (⚙) → Accounts**, or from the tray icon.
 
-**Tip:** if signing in with Google is blocked inside the app, use your email address (Claude emails you a code) or another sign-in option instead.
+Prefer not to use a browser? Switch **Settings → Accounts → Sign in using** to *App window*. Google sign-in doesn't work there (Google blocks sign-in inside apps), so use your email instead.
 
 ## Features
 
@@ -36,8 +38,8 @@ You can also sign in or out under **Settings (⚙) → Accounts**, or from the t
 
 ## Privacy
 
-- You sign in on the real claude.ai and chatgpt.com sites, inside the app. Passwords go straight to those sites, never to the app.
-- Your sign-in is stored only on your PC, in the app's own browser storage. Sign out any time from Settings → Accounts.
+- You sign in on the real claude.ai and chatgpt.com sites in your own browser. Passwords go straight to those sites, never to the app.
+- Your sign-in is stored only on your PC, in a browser profile that belongs to the app. Sign out any time from Settings → Accounts.
 - The app reads only the usage percentages and reset times from the usage pages. It doesn't read your chats, and it doesn't send anything anywhere: there's no server and no analytics.
 
 ## Optional browser extension

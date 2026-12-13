@@ -86,7 +86,14 @@
         <img src="gpt.svg" alt="" /><b>ChatGPT</b><span id="gptAccount"></span
         ><button id="gptSignIn">Sign in</button><button id="gptSignOut">Sign out</button>
       </div>
-      <small>You sign in on the real Claude and ChatGPT sites, inside the app. Your sign-in stays on this PC; the app only reads the usage numbers.</small>
+      <label
+        >Sign in using
+        <select id="signInMethod">
+          <option value="browser" id="browserOption">Your browser</option>
+          <option value="app">App window (no Google sign-in)</option>
+        </select></label
+      >
+      <small id="signInHelp"></small>
       <label><input type="checkbox" id="autostart" /> Start with Windows</label>
       <button id="manualSync">Refresh usage now</button>
       <details>

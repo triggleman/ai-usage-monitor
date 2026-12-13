@@ -336,6 +336,19 @@ async function init() {
       sync();
     };
   }
+  const showMethod = (m) => {
+    $("browserOption").textContent = m.browser
+      ? `${m.browser} (recommended)`
+      : "Your browser (Chrome or Edge not found)";
+    $("browserOption").disabled = !m.browser;
+    $("signInMethod").value = m.method;
+    $("signInHelp").textContent =
+      m.method === "browser"
+        ? `Sign-in opens ${m.browser} with a separate profile just for this app (your normal browser isn't touched). Sign in, then close that window. Usage is then read in the background.`
+        : "Sign-in opens inside the app. Google sign-in is blocked here; use email or another option.";
+  };
+  showMethod(await api.signInMethod());
+  $("signInMethod").onchange = async () => showMethod(await api.signInMethod($("signInMethod").value));
   $("autostart").checked = await api.autostart();
   $("autostart").onchange = () => api.autostart($("autostart").checked);
   $("version").textContent = "v" + (await api.version());

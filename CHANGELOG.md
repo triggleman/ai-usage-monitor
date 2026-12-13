@@ -1,3 +1,7 @@
+## V1.6.1
+- Sign in with your browser: sign-in now opens in your installed Chrome or Edge (a separate profile used only by this app), so "Continue with Google" works. Close the window after signing in; usage is then read in the background with that browser, invisibly.
+- Settings > Accounts > "Sign in using" switches between your browser (default) and the app window.
+
 ## V1.6.0
 - Built-in sign-in: sign in to Claude and ChatGPT inside the app; it reads your usage pages in the background every 2 minutes. The browser extension is now optional.
 - Sign in / sign out from Settings > Accounts, the tray menu, or the Sign in button on a provider card.

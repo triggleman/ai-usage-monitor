@@ -18,4 +18,5 @@ contextBridge.exposeInMainWorld("monitor", {
   readNow: () => ipcRenderer.invoke("read-now"),
   autostart: (on) => ipcRenderer.invoke("autostart", on),
   version: () => ipcRenderer.invoke("version"),
+  signInMethod: (v) => ipcRenderer.invoke("sign-in-method", v),
 });
